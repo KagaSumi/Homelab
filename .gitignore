@@ -1,0 +1,19 @@
+# Local inventory containing infrastructure details
+inventory/hosts.yml
+# Ansible
+*.retry
+*.log
+
+# Secrets
+.vault_pass
+vault-password
+secrets.yml
+*.pem
+*.key
+id_rsa
+id_ed25519
+
+# Python
+__pycache__/
+*.pyc
+
