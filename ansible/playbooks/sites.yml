@@ -11,6 +11,3 @@
 - name: Configure laptop display
   ansible.builtin.import_playbook: disable-display.yml
 
-- name: Install power monitoring utilities
-  ansible.builtin.import_playbook: power-monitoring.yml
-
