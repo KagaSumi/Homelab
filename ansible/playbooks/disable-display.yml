@@ -1,0 +1,45 @@
+
+---
+- name: Disable laptop displays on Proxmox nodes
+  hosts: proxmox
+  become: true
+  gather_facts: true
+
+  tasks:
+    - name: Check whether Intel backlight control exists
+      ansible.builtin.stat:
+        path: /sys/class/backlight/intel_backlight/brightness
+      register: intel_backlight
+
+    - name: Install display shutdown systemd service
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/disable-laptop-display.service
+        owner: root
+        group: root
+        mode: '0644'
+        content: |
+          [Unit]
+          Description=Turn off laptop display after boot
+          After=multi-user.target
+
+          [Service]
+          Type=oneshot
+          User=root
+          ExecStart=/bin/bash -c 'sleep 10; echo 0 > /sys/class/backlight/intel_backlight/brightness'
+
+          [Install]
+          WantedBy=multi-user.target
+      when: intel_backlight.stat.exists
+
+    - name: Reload systemd configuration
+      ansible.builtin.systemd:
+        daemon_reload: true
+      when: intel_backlight.stat.exists
+
+    - name: Enable display shutdown service
+      ansible.builtin.systemd:
+        name: disable-laptop-display.service
+        enabled: true
+        state: started
+      when: intel_backlight.stat.exists
+

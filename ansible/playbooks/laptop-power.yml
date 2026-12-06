@@ -1,0 +1,35 @@
+
+---
+- name: Configure laptop lid behavior
+  hosts: proxmox
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Create systemd logind configuration directory
+      ansible.builtin.file:
+        path: /etc/systemd/logind.conf.d
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+
+    - name: Ignore laptop lid switch
+      ansible.builtin.copy:
+        dest: /etc/systemd/logind.conf.d/99-homelab-lid-ignore.conf
+        owner: root
+        group: root
+        mode: '0644'
+        content: |
+          [Login]
+          HandleLidSwitch=ignore
+          HandleLidSwitchExternalPower=ignore
+          HandleLidSwitchDocked=ignore
+      notify: Restart systemd-logind
+
+  handlers:
+    - name: Restart systemd-logind
+      ansible.builtin.systemd:
+        name: systemd-logind
+        state: restarted
+

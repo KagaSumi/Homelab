@@ -1,0 +1,38 @@
+
+---
+- name: Configure Proxmox repositories
+  hosts: proxmox
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Disable Proxmox enterprise repository
+      ansible.builtin.replace:
+        path: /etc/apt/sources.list.d/pve-enterprise.sources
+        regexp: '^Enabled: true$'
+        replace: 'Enabled: false'
+      register: pve_enterprise
+
+    - name: Disable Ceph enterprise repository
+      ansible.builtin.replace:
+        path: /etc/apt/sources.list.d/ceph.sources
+        regexp: '^Enabled: true$'
+        replace: 'Enabled: false'
+      register: ceph_enterprise
+
+    - name: Ensure Proxmox no-subscription repository is enabled
+      ansible.builtin.replace:
+        path: /etc/apt/sources.list.d/proxmox.sources
+        regexp: '^Enabled: false$'
+        replace: 'Enabled: true'
+      register: pve_no_subscription
+
+    - name: Update APT package lists
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 0
+      when: >
+        pve_enterprise.changed or
+        ceph_enterprise.changed or
+        pve_no_subscription.changed
+

@@ -1,5 +1,5 @@
 # Local inventory containing infrastructure details
-inventory/hosts.yml
+ansible/inventory/hosts.yml
 # Ansible
 *.retry
 *.log

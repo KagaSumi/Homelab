@@ -1,0 +1,16 @@
+
+---
+# Master playbook: Proxmox homelab bootstrap
+
+- name: Configure Proxmox repositories
+  ansible.builtin.import_playbook: repositories.yml
+
+- name: Configure laptop power management
+  ansible.builtin.import_playbook: laptop-power.yml
+
+- name: Configure laptop display
+  ansible.builtin.import_playbook: disable-display.yml
+
+- name: Install power monitoring utilities
+  ansible.builtin.import_playbook: power-monitoring.yml
+

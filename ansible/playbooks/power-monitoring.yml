@@ -1,0 +1,13 @@
+---
+- name: Install power monitoring tools
+  hosts: proxmox
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Install CPU power monitoring utilities
+      ansible.builtin.apt:
+        name:
+          - linux-cpupower
+        state: present
+        update_cache: true
